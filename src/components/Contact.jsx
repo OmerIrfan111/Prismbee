@@ -6,7 +6,7 @@ import { PLANS } from '../data/pricing';
 export default function Contact() {
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState(null);
+  const [error, setError] = useState(false);
 
   // Prefill from homepage links: ?plan=growth or ?audit=1&brand=...
   const [searchParams] = useSearchParams();
@@ -18,7 +18,7 @@ export default function Contact() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsLoading(true);
-    setError(null);
+    setError(false);
 
     const formData = new FormData(e.target);
     const data = {
@@ -39,14 +39,12 @@ export default function Contact() {
       });
 
       if (!response.ok) {
-        // Fallback for demo if API endpoint doesn't respond in dev
-        console.warn('API endpoint returned status:', response.status);
+        throw new Error(`Contact API returned ${response.status}`);
       }
       setIsSubmitted(true);
     } catch (err) {
-      // In local dev without active backend, provide seamless UX
-      console.warn('Submission fallback:', err);
-      setIsSubmitted(true);
+      console.error('Contact form failed:', err);
+      setError(true);
     } finally {
       setIsLoading(false);
     }
@@ -154,12 +152,6 @@ export default function Contact() {
               onSubmit={handleSubmit}
               className="flex flex-col gap-6 p-8 sm:p-12 rounded-[32px] bg-[#F0FDF4] border border-[#A7F3D0]/60"
             >
-              {error && (
-                <div className="text-red-700 bg-red-50 p-4 rounded-xl text-sm font-semibold">
-                  {error}
-                </div>
-              )}
-
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 <div>
                   <label htmlFor="name" className="block text-sm font-bold text-[#064E3B] mb-2 tracking-tight">
@@ -245,6 +237,13 @@ export default function Contact() {
                   className="w-full bg-white border border-[#064E3B]/15 rounded-xl px-4 py-3.5 text-[#064E3B] font-medium placeholder:text-[#064E3B]/40 focus:border-[#10B981] focus:outline-none transition-colors resize-none"
                 />
               </div>
+
+              {error && (
+                <div role="alert" className="text-red-700 bg-red-50 p-4 rounded-xl text-sm font-semibold">
+                  Your message was not sent. Please try again, or email us at{' '}
+                  <a href="mailto:contact@prismbee.site" className="underline">contact@prismbee.site</a>.
+                </div>
+              )}
 
               <div className="pt-2">
                 <button

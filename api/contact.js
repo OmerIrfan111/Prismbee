@@ -53,7 +53,8 @@ export default async function handler(req, res) {
       `
     });
 
-    // 2. Send auto-reply to the user who filled the form
+    // 2. Send auto-reply to the user who filled the form. The lead is already
+    // delivered, so a failure here must not be reported as a failed message.
     await sendBrevoEmail({
       sender: { name: 'Prismbee', email: senderEmail },
       to: [{ email: email, name: name }],
@@ -79,7 +80,7 @@ export default async function handler(req, res) {
           </div>
         </div>
       `
-    });
+    }).catch((error) => console.error('Auto-reply failed:', error));
 
     // Success response
     return res.status(200).json({ success: true, message: 'Emails sent successfully via Brevo' });
