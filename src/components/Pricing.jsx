@@ -3,67 +3,21 @@ import { Link } from 'react-router-dom';
 import { Check, Clock } from 'lucide-react';
 import SEO from './SEO';
 import GlassCard from './Glass';
+import { CURRENCIES, PLANS, formatPrice, localizePrices } from '../data/pricing';
+import { useCurrency } from '../data/useCurrency';
 
-/**
- * Package prices live in this one array — edit prices here only.
- * firstMonthPrice is the launch offer: 40% off the first month for
- * new clients (Starter $490 -> $294, Growth $990 -> $594,
- * Authority $1,990 -> $1,194).
- */
-const PACKAGES = [
-  {
-    name: 'Starter.',
-    monthlyPrice: 490,
-    firstMonthPrice: 294,
-    desc: 'Foundational brand identity and single-channel organic engine.',
-    featured: false,
-    features: [
-      'Brand identity setup & guidelines',
-      '1 platform organic social management',
-      'High-converting 5-page web platform',
-      'Monthly performance analytics report'
-    ]
-  },
-  {
-    name: 'Growth.',
-    badge: 'Most Popular',
-    monthlyPrice: 990,
-    firstMonthPrice: 594,
-    desc: 'Complete multi-platform growth engine and conversion infrastructure.',
-    featured: true,
-    features: [
-      'Full brand identity design system',
-      '3-platform organic social management',
-      'Web platform + dedicated landing pages',
-      'Reels & video content production',
-      'Daily community management & engagement',
-      'Comprehensive monthly growth report'
-    ]
-  },
-  {
-    name: 'Authority.',
-    monthlyPrice: 1990,
-    firstMonthPrice: 1194,
-    desc: 'Full-service enterprise scale for industry category leaders.',
-    featured: false,
-    features: [
-      'Premium enterprise brand system',
-      'Full multi-platform social management',
-      'Custom web application / platform',
-      'Studio video production & creative direction',
-      'Dedicated senior account manager',
-      'Bi-weekly strategic executive sessions'
-    ]
-  }
-];
+const DESCRIPTIONS = {
+  starter: 'Consistent reels and creatives on one platform.',
+  growth: 'More content, two platforms and your website managed.',
+  authority: 'Full content, strategy and website management.'
+};
 
 const TURNAROUND_LINE =
   'Video edits in 1–2 business days · standard website builds in 3–4 business days';
 
-const formatPrice = (value) => `$${value.toLocaleString('en-US')}`;
-
 export default function Pricing() {
   const containerRef = useRef(null);
+  const currency = useCurrency();
 
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -117,7 +71,10 @@ export default function Pricing() {
 
       <SEO
         title="Digital Growth Packages & Pricing | Prismbee"
-        description="Prismbee packages: Starter $490/month, Growth $990/month, Authority $1,990/month, with 40% off your first month. Video edits in 1–2 business days, standard website builds in 3–4 business days."
+        description={localizePrices(
+          'Prismbee packages: Starter {{starter}}/month, Growth {{growth}}/month, Authority {{authority}}/month, with 40% off your first month. Video edits in 1–2 business days, standard website builds in 3–4 business days.',
+          currency
+        )}
         canonical="https://www.prismbee.site/packages"
       />
 
@@ -140,17 +97,17 @@ export default function Pricing() {
 
         {/* Pricing Cards Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-8 items-stretch">
-          {PACKAGES.map((pkg, index) => {
+          {PLANS.map((pkg) => {
             const isFeatured = pkg.featured;
             return (
               <div
-                key={index}
+                key={pkg.id}
                 className="reveal-price-card opacity-0 translate-y-10 transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] [&.is-revealed]:opacity-100 [&.is-revealed]:translate-y-0 flex"
               >
                 <GlassCard
                   variant={isFeatured ? 'edge' : 'full'}
                   tilt={!isFeatured}
-                  className={`w-full p-8 sm:p-10 md:p-12 rounded-[28px] md:rounded-[36px] flex flex-col justify-between transition-all duration-300 ${
+                  className={`w-full p-8 sm:p-10 md:p-12 lg:p-7 xl:p-10 2xl:p-12 rounded-[28px] md:rounded-[36px] flex flex-col justify-between transition-all duration-300 ${
                     isFeatured
                       ? 'bg-gradient-to-br from-[#064E3B] via-[#065F46] to-[#0A7A5C] text-white ring-4 ring-[#10B981]/25 shadow-[0_36px_80px_-24px_rgba(6,78,59,0.55)] lg:scale-[1.03]'
                       : 'text-[#064E3B] card-soft-shadow hover:ring-2 hover:ring-[#10B981]/40'
@@ -158,12 +115,12 @@ export default function Pricing() {
                 >
                   <div>
                     <div className="flex items-center justify-between gap-4 mb-4">
-                      <h2 className="font-extrabold text-3xl sm:text-4xl tracking-tight">
-                        {pkg.name}
+                      <h2 className="font-extrabold text-3xl sm:text-4xl lg:text-3xl xl:text-4xl tracking-tight whitespace-nowrap">
+                        {pkg.name}.
                       </h2>
-                      {pkg.badge && (
+                      {isFeatured && (
                         <span className="text-xs font-bold tracking-tight px-3 py-1.5 rounded-full bg-gradient-to-r from-[#10B981] to-[#34D399] text-[#064E3B] shadow-[0_8px_20px_-6px_rgba(16,185,129,0.7)]">
-                          {pkg.badge}
+                          Most Popular
                         </span>
                       )}
                     </div>
@@ -173,13 +130,13 @@ export default function Pricing() {
                         isFeatured ? 'text-white/80' : 'text-[#064E3B]/80'
                       }`}
                     >
-                      {pkg.desc}
+                      {DESCRIPTIONS[pkg.id]}
                     </p>
 
                     {/* Monthly price */}
-                    <p className="flex items-baseline gap-1.5">
-                      <span className="font-extrabold text-5xl sm:text-6xl tracking-tight">
-                        {formatPrice(pkg.monthlyPrice)}
+                    <p className="flex flex-wrap items-baseline gap-x-1.5">
+                      <span className="font-extrabold text-5xl sm:text-6xl lg:text-4xl xl:text-5xl 2xl:text-6xl tracking-tight whitespace-nowrap">
+                        {formatPrice(currency, pkg.id)}
                       </span>
                       <span
                         className={`text-base font-semibold ${
@@ -210,16 +167,16 @@ export default function Pricing() {
                           40% off first month
                         </span>
                       </div>
-                      <p className="flex items-baseline gap-2.5">
-                        <span className="font-extrabold text-3xl sm:text-4xl tracking-tight">
-                          {formatPrice(pkg.firstMonthPrice)}
+                      <p className="flex flex-wrap items-baseline gap-x-2.5">
+                        <span className="font-extrabold text-3xl sm:text-4xl lg:text-3xl xl:text-4xl tracking-tight whitespace-nowrap">
+                          {formatPrice(currency, pkg.id, 'first')}
                         </span>
                         <span
                           className={`text-lg font-semibold line-through ${
                             isFeatured ? 'text-white/50' : 'text-[#064E3B]/40'
                           }`}
                         >
-                          {formatPrice(pkg.monthlyPrice)}
+                          {formatPrice(currency, pkg.id)}
                         </span>
                       </p>
                     </div>
@@ -266,7 +223,7 @@ export default function Pricing() {
 
                   <div className="pt-2">
                     <Link
-                      to="/contact"
+                      to={`/contact?plan=${pkg.id}`}
                       className={`w-full block text-center py-4 text-base ${
                         isFeatured ? 'pill-cta-inverted' : 'pill-cta'
                       }`}
@@ -281,7 +238,7 @@ export default function Pricing() {
         </div>
 
         <p className="mt-10 text-center text-sm font-medium tracking-tight text-[#064E3B]/60">
-          First month discount applies to new clients. Prices in USD. Custom add-ons available on request.
+          {CURRENCIES[currency].note} First month discount applies to new clients. Custom add-ons available on request.
         </p>
       </div>
     </section>

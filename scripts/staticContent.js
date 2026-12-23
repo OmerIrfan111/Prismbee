@@ -11,11 +11,12 @@
  * All copy here comes from the site's own pages/components, or from
  * src/data/servicePages.js for the dedicated service pages. Prices and
  * turnaround times are the owner's published figures (updated
- * 2026-10-23): packages $490/$990/$1,990 per month with 40% off the
- * first month, video edits in 1 to 2 business days, standard website
+ * 2026-10-23): package prices as {{starter}}-style tokens, filled in
+ * per currency from src/data/pricing.js, with 40% off the first month, video edits in 1 to 2 business days, standard website
  * builds in 3 to 4 business days. No revision counts, no results claims.
  */
 import { servicePages } from '../src/data/servicePages.js';
+import { PLANS } from '../src/data/pricing.js';
 
 function esc(text) {
   return String(text)
@@ -26,7 +27,7 @@ function esc(text) {
 
 /** Render one page's static block from a content definition. */
 export function renderStaticBlock(content) {
-  const parts = ['<main>'];
+  const parts = [content.className ? `<main class="${content.className}">` : '<main>'];
   parts.push(`<h1>${esc(content.h1)}</h1>`);
 
   for (const paragraph of content.intro || []) {
@@ -70,6 +71,7 @@ export function renderStaticBlock(content) {
 /** Static content for the pre-existing pages. Keyed by dist path ('' = home). */
 export const staticContent = {
   '': {
+    className: 'hb-static',
     h1: 'Prismbee — Web Agency & Creative Agency for Video, Content and Growth',
     intro: [
       'Prismbee is a web agency and creative agency combining viral organic social media content, cinematic video production, and high-converting web design to scale modern brands.',
@@ -94,7 +96,7 @@ export const staticContent = {
       {
         label: 'Growth Packages',
         href: '/packages',
-        text: 'Starter $490/month, Growth $990/month, and Authority $1,990/month, with 40% off your first month. Video edits in 1–2 business days; standard website builds in 3–4 business days.'
+        text: 'Starter {{starter}}/month, Growth {{growth}}/month, and Authority {{authority}}/month, with 40% off your first month. Video edits in 1–2 business days; standard website builds in 3–4 business days.'
       },
       {
         label: 'How It Works',
@@ -187,7 +189,7 @@ export const staticContent = {
       {
         label: 'Growth Packages',
         href: '/packages',
-        text: 'Starter $490/month, Growth $990/month, and Authority $1,990/month, with 40% off your first month.'
+        text: 'Starter {{starter}}/month, Growth {{growth}}/month, and Authority {{authority}}/month, with 40% off your first month.'
       }
     ]
   },
@@ -196,11 +198,9 @@ export const staticContent = {
     intro: [
       'Explore flexible growth packages tailored to your brand stage. Launch offer: 40% off your first month on every package for new clients. Video edits typically turn around in 1–2 business days and standard website builds in 3–4 business days; exact deliverables and revision rounds are agreed in writing before work starts.'
     ],
-    bullets: [
-      { text: 'Starter — $490/month (first month $294 with the 40% launch offer). Brand identity setup and guidelines, 1 platform organic social management, a high-converting 5-page web platform, and a monthly performance analytics report.' },
-      { text: 'Growth — $990/month (first month $594 with the 40% launch offer). Full brand identity design system, 3-platform organic social management, web platform plus dedicated landing pages, Reels and video content production, daily community management and engagement, and a comprehensive monthly growth report.' },
-      { text: 'Authority — $1,990/month (first month $1,194 with the 40% launch offer). Premium enterprise brand system, full multi-platform social management, custom web application or platform, studio video production and creative direction, a dedicated senior account manager, and bi-weekly strategic executive sessions.' }
-    ]
+    bullets: PLANS.map(({ id, name, features }) => ({
+      text: `${name} — {{${id}}}/month (first month {{${id}.first}} with the 40% launch offer). ${features.join(', ')}.`
+    }))
   },
   contact: {
     h1: 'Contact Prismbee',
@@ -237,6 +237,6 @@ for (const page of servicePages) {
     bullets: page.included.map((text) => ({ text })),
     faqs: page.faqs,
     outro:
-      'Packages are Starter ($490/month), Growth ($990/month), and Authority ($1,990/month), with 40% off your first month. Book a free call on the Prismbee contact page to get started.'
+      'Packages are Starter ({{starter}}/month), Growth ({{growth}}/month), and Authority ({{authority}}/month), with 40% off your first month. Book a free call on the Prismbee contact page to get started.'
   };
 }

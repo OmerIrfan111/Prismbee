@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { servicePages } from '../src/data/servicePages.js';
+import { CURRENCIES, localizePrices } from '../src/data/pricing.js';
 import { staticContent, renderStaticBlock } from './staticContent.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -49,7 +50,7 @@ const pages = [
     path: 'packages',
     title: 'Digital Growth Packages & Pricing | Prismbee',
     description:
-      'Prismbee packages: Starter $490/month, Growth $990/month, Authority $1,990/month, with 40% off your first month. Video edits in 1–2 business days, standard website builds in 3–4 business days.',
+      'Prismbee packages: Starter {{starter}}/month, Growth {{growth}}/month, Authority {{authority}}/month, with 40% off your first month. Video edits in 1–2 business days, standard website builds in 3–4 business days.',
     canonical: 'https://www.prismbee.site/packages'
   },
   {
@@ -83,6 +84,26 @@ function injectStaticContent(html, pagePath) {
   return html;
 }
 
+/**
+ * Write a page as the default (USD) HTML, plus one variant per currency at
+ * dist/geo/<currency>/. middleware.js serves the variant that matches the
+ * visitor's country; data-currency tells the React app which one it got.
+ */
+function writePage(pagePath, html) {
+  const write = (dir, content) => {
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, 'index.html'), content, 'utf8');
+  };
+
+  write(path.join(distDir, pagePath), localizePrices(html, 'USD'));
+  for (const currency of Object.keys(CURRENCIES)) {
+    write(
+      path.join(distDir, 'geo', currency.toLowerCase(), pagePath),
+      localizePrices(html, currency).replace('<html lang="en">', `<html lang="en" data-currency="${currency}">`)
+    );
+  }
+}
+
 function prerender() {
   const templatePath = path.join(distDir, 'index.html');
   if (!fs.existsSync(templatePath)) {
@@ -93,11 +114,6 @@ function prerender() {
   const baseHtml = fs.readFileSync(templatePath, 'utf8');
 
   for (const page of pages) {
-    const pageDir = path.join(distDir, page.path);
-    if (!fs.existsSync(pageDir)) {
-      fs.mkdirSync(pageDir, { recursive: true });
-    }
-
     let pageHtml = baseHtml;
 
     // Update <title>
@@ -145,14 +161,14 @@ function prerender() {
     // Inject crawlable static content inside #root
     pageHtml = injectStaticContent(pageHtml, page.path);
 
-    fs.writeFileSync(path.join(pageDir, 'index.html'), pageHtml, 'utf8');
+    writePage(page.path, pageHtml);
     console.log(`Prerendered metadata + static content: dist/${page.path}/index.html`);
   }
 
   // Home page: keep the template's own metadata, inject its static
   // content block into dist/index.html itself.
   const homeHtml = injectStaticContent(baseHtml, '');
-  fs.writeFileSync(templatePath, homeHtml, 'utf8');
+  writePage('', homeHtml);
   console.log('Prerendered static content: dist/index.html (home)');
 
   console.log('All static page metadata generated cleanly.');

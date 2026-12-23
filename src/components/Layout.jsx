@@ -7,20 +7,22 @@ import PageTransition from './PageTransition';
 
 export default function Layout() {
   const { pathname } = useLocation();
+  // The homepage has its own dark design with its own nav and footer
+  const isHome = pathname === '/';
 
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [pathname]);
 
   return (
-    <div className="bg-white min-h-screen flex flex-col overflow-x-hidden relative selection:bg-[#A7F3D0] selection:text-[#064E3B]">
+    <div className={`${isHome ? '' : 'bg-white'} min-h-screen flex flex-col overflow-x-clip relative selection:bg-[#A7F3D0] selection:text-[#064E3B]`}>
       <PageTransition />
       <CustomCursor />
-      <Navbar />
+      {!isHome && <Navbar />}
       <main className="flex-grow">
         <Outlet />
       </main>
-      <Footer />
+      {!isHome && <Footer />}
     </div>
   );
 }

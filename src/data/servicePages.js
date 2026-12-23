@@ -8,9 +8,9 @@
  *    including the full FAQ text, for non-JavaScript crawlers and AI bots)
  *
  * Truth rule (updated 2026-10-23, owner decisions): package prices and
- * turnaround times are now published. Packages are Starter $490/month,
- * Growth $990/month, and Authority $1,990/month, with 40% off the first
- * month for new clients. Video edits typically turn around in 1 to 2
+ * turnaround times are now published. Prices are
+ * written as {{starter}}-style tokens and filled in per currency from
+ * src/data/pricing.js, with 40% off the first month for new clients. Video edits typically turn around in 1 to 2
  * business days; standard landing pages and starter website builds in
  * 3 to 4 business days; larger custom builds get a timeline confirmed in
  * writing in the scope. Revision counts are still agreed in writing in
@@ -38,13 +38,13 @@ export const servicePages = [
       'Hooks structured to land in the first 3 seconds',
       '3D motion design and visual effects',
       'Visual storytelling shaped around your brand identity',
-      'Video content production included in Growth and Authority packages'
+      'Edited reels in every package: 8 a month on Starter, 16 on Growth, 30 on Authority'
     ],
     faqs: [
       {
         question: 'What is included in your video editing services?',
         answer:
-          'Every engagement covers high-retention commercial video editing of your footage, hooks structured to captivate viewers in the first 3 seconds, and visual storytelling shaped around your brand. Depending on your package, that includes short-form Reels and social video production, 3D motion design, and ongoing video content production (included in the Growth and Authority packages). The exact deliverables for your brand are listed in writing in your project scope before work starts.'
+          'Every engagement covers high-retention commercial video editing of your footage, hooks structured to captivate viewers in the first 3 seconds, and visual storytelling shaped around your brand. Depending on your package, that includes short-form Reels and social video production, 3D motion design, and a set number of edited reels every month (8 on Starter, 16 on Growth, 30 on Authority). The exact deliverables for your brand are listed in writing in your project scope before work starts.'
       },
       {
         question: 'How fast is the turnaround on video edits?',
@@ -59,7 +59,7 @@ export const servicePages = [
       {
         question: 'How much do your video editing services cost?',
         answer:
-          'Our packages are published: Starter is $490/month, Growth is $990/month, and Authority is $1,990/month — and new clients get 40% off the first month. Video content production is included in the Growth and Authority packages, and video editing can also be scoped on its own; the right fit depends on your video volume, formats, and production level. After a short discovery call we confirm your exact scope in writing, so you know exactly what is included before you commit.'
+          'Our packages are published: Starter is {{starter}}/month with 8 edited reels, Growth is {{growth}}/month with 16, and Authority is {{authority}}/month with 30 — and new clients get 40% off the first month. Video editing can also be scoped on its own; the right fit depends on your video volume, formats, and production level. After a short discovery call we confirm your exact scope in writing, so you know exactly what is included before you commit.'
       },
       {
         question: 'Who are your video editing services for?',
@@ -91,16 +91,16 @@ export const servicePages = [
       'Multi-platform organic management across TikTok, Instagram, and LinkedIn',
       'Reels and video content production',
       'Monthly content calendars planned in advance',
-      'Community growth, plus daily community management and engagement on Growth and Authority',
+      'Post and story creatives every month: 8 on Starter, 16 on Growth, 30 on Authority',
       'Monthly ROI analytics and performance reporting',
       'Meta ads management available as a supplementary add-on',
-      '1 platform on Starter, 3 platforms on Growth, full multi-platform management on Authority'
+      '1 platform on Starter, 2 platforms on Growth, 3 platforms on Authority'
     ],
     faqs: [
       {
         question: 'What is included in your social media management services?',
         answer:
-          'Management covers organic content across your chosen platforms — TikTok, Instagram, and LinkedIn — including Reels and video content production, monthly content calendars, community growth, and monthly ROI analytics reporting. Growth adds daily community management and engagement plus a comprehensive monthly growth report; Authority adds full multi-platform management and bi-weekly strategic sessions. Your exact deliverables are listed in writing in your scope before we start.'
+          'Management covers organic content across your chosen platforms — TikTok, Instagram, and LinkedIn — including Reels and video content production, monthly content calendars, community growth, and monthly ROI analytics reporting. Starter covers 1 platform, Growth covers 2 platforms with a monthly content calendar and priority support, and Authority covers 3 platforms with monthly content strategy and 24h priority response. Your exact deliverables are listed in writing in your scope before we start.'
       },
       {
         question: 'How far in advance is content planned, and how fast do we launch?',
@@ -115,7 +115,7 @@ export const servicePages = [
       {
         question: 'How much does social media management cost?',
         answer:
-          'Our packages are published: Starter is $490/month and covers 1 platform, Growth is $990/month and covers 3 platforms with Reels and video content production, and Authority is $1,990/month for full multi-platform management with a dedicated senior account manager. New clients get 40% off the first month. After a short discovery call you receive written confirmation of exactly what your package includes.'
+          'Our packages are published: Starter is {{starter}}/month and covers 1 platform with 8 reels and 8 post/story creatives, Growth is {{growth}}/month and covers 2 platforms with 16 of each, and Authority is {{authority}}/month and covers 3 platforms with 30 of each. New clients get 40% off the first month. After a short discovery call you receive written confirmation of exactly what your package includes.'
       },
       {
         question: 'Who are your social media management services for?',
@@ -140,7 +140,7 @@ export const servicePages = [
     h1: 'Web Design & Development Services',
     intro: [
       'Prismbee\'s web design and development services build the home your growth runs on: bespoke, high-speed websites and landing pages, built on modern architectures and engineered to convert incoming traffic into qualified leads and paying clients.',
-      'Because Prismbee also runs your content, your website is designed from day one to receive organic social traffic and turn it into enquiries — with UX/UI shaped around how your visitors actually buy. We build websites for brands across the United States, the United Kingdom, Canada, and Europe, from focused 5-page platforms to dedicated landing pages and custom web applications.',
+      'Because Prismbee also runs your content, your website is designed from day one to receive organic social traffic and turn it into enquiries — with UX/UI shaped around how your visitors actually buy. We build websites for brands across the United States, the United Kingdom, Canada, and Europe, from focused starter sites to dedicated landing pages and custom web applications.',
       'Every build runs through our four-stage process — discovery, strategy, build, and scaling — so you always know what phase your website is in and what comes next.'
     ],
     included: [
@@ -148,15 +148,15 @@ export const servicePages = [
       'High-converting landing pages',
       'UX/UI design shaped around your buyers',
       'High-speed builds on modern architectures',
-      'A high-converting 5-page web platform on Starter',
-      'Dedicated landing pages on Growth, custom web application or platform on Authority',
+      'Basic website updates on Starter, website management and updates on Growth',
+      'Full website management on Authority',
       'Built to convert social and organic traffic into qualified leads'
     ],
     faqs: [
       {
         question: 'What is included in your web design and development services?',
         answer:
-          'A complete design and build service: bespoke website design, UX/UI, development on modern high-speed architectures, and landing pages engineered to convert. The Starter package includes a high-converting 5-page web platform; Growth adds dedicated landing pages; Authority covers a custom web application or platform. Your pages, features, and deliverables are listed in writing in your project scope before the build starts.'
+          'A complete design and build service: bespoke website design, UX/UI, development on modern high-speed architectures, and landing pages engineered to convert. Monthly packages also cover looking after your site: basic updates on Starter, management and updates on Growth, and full website management on Authority. Your pages, features, and deliverables are listed in writing in your project scope before the build starts.'
       },
       {
         question: 'How long does a website take to build?',
@@ -171,7 +171,7 @@ export const servicePages = [
       {
         question: 'How much does a website cost?',
         answer:
-          'Our packages are published: Starter is $490/month and includes a high-converting 5-page web platform, Growth is $990/month with a web platform plus dedicated landing pages, and Authority is $1,990/month for a custom web application or platform. New clients get 40% off the first month. The right package depends on your pages and features; after a short discovery call you receive the full scope and deliverables in writing before you commit to anything.'
+          'A new build is scoped to your pages and features. Ongoing website care is part of our published monthly packages: Starter is {{starter}}/month with basic updates, Growth is {{growth}}/month with website management and updates, and Authority is {{authority}}/month with full website management. New clients get 40% off the first month. After a short discovery call you receive the full scope and deliverables in writing before you commit to anything.'
       },
       {
         question: 'Who are your web design services for?',

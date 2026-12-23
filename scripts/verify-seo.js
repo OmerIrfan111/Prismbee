@@ -39,6 +39,23 @@ for (const c of checks) {
   }
 }
 
+// Every currency variant must exist, carry its marker and show only its own prices
+const symbols = { usd: '$490', gbp: '£385', eur: '€460', pkr: 'Rs 15,000' };
+for (const [currency, price] of Object.entries(symbols)) {
+  for (const page of ['', 'packages/', 'services/video-editing/', 'services/social-media-management/', 'services/web-design/']) {
+    const file = `dist/geo/${currency}/${page}index.html`;
+    const html = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
+    const others = Object.values(symbols).filter((other) => other !== price);
+    const ok =
+      html.includes(`data-currency="${currency.toUpperCase()}"`) &&
+      html.includes(price) &&
+      !html.includes('{{') &&
+      !others.some((other) => html.includes(other));
+    console.log(`${ok ? '✅' : '❌'} ${file}`);
+    if (!ok) failed = true;
+  }
+}
+
 if (failed) {
   process.exit(1);
 } else {

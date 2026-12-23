@@ -1,7 +1,10 @@
+import { useMemo } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import SEO from './SEO';
 import FAQ from './FAQ';
 import { getServicePage, servicePages } from '../data/servicePages';
+import { localizePrices } from '../data/pricing';
+import { useCurrency } from '../data/useCurrency';
 
 /**
  * Dedicated landing page for one of Prismbee's core service lines
@@ -16,6 +19,11 @@ export default function ServicePage({ slug: slugProp }) {
   const params = useParams();
   const slug = slugProp || params.slug;
   const page = getServicePage(slug);
+  const currency = useCurrency();
+  const faqs = useMemo(
+    () => page?.faqs.map((faq) => ({ ...faq, answer: localizePrices(faq.answer, currency) })),
+    [page, currency]
+  );
 
   if (!page) {
     return <Navigate to="/services" replace />;
@@ -83,15 +91,16 @@ export default function ServicePage({ slug: slugProp }) {
           ))}
         </ul>
         <p className="mt-10 text-[#064E3B]/70 font-medium text-base sm:text-lg leading-relaxed tracking-tight max-w-3xl">
-          Prismbee packages are Starter ($490/month), Growth ($990/month), and Authority
-          ($1,990/month), with 40% off your first month. Your exact deliverables are agreed in
-          writing before work starts.
+          {localizePrices(
+            'Prismbee packages are Starter ({{starter}}/month), Growth ({{growth}}/month), and Authority ({{authority}}/month), with 40% off your first month. Your exact deliverables are agreed in writing before work starts.',
+            currency
+          )}
         </p>
       </div>
 
       {/* FAQ (also injects FAQPage JSON-LD) */}
       <div className="mb-20 md:mb-28 max-w-5xl">
-        <FAQ faqs={page.faqs} heading={`${page.eyebrow}: Frequently Asked Questions`} />
+        <FAQ faqs={faqs} heading={`${page.eyebrow}: Frequently Asked Questions`} />
       </div>
 
       {/* Explore the other core services */}

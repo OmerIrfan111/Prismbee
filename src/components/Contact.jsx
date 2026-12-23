@@ -1,10 +1,19 @@
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import SEO from './SEO';
+import { PLANS } from '../data/pricing';
 
 export default function Contact() {
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
+
+  // Prefill from homepage links: ?plan=growth or ?audit=1&brand=...
+  const [searchParams] = useSearchParams();
+  const plan = PLANS.find((p) => p.id === searchParams.get('plan'));
+  let defaultMessage = '';
+  if (plan) defaultMessage = `I'd like to start with the ${plan.name} package. `;
+  else if (searchParams.has('audit')) defaultMessage = "I'd like the free mini audit. My Instagram handle is ";
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -193,6 +202,7 @@ export default function Contact() {
                     required
                     type="text"
                     name="brand"
+                    defaultValue={searchParams.get('brand') || ''}
                     disabled={isLoading}
                     placeholder="Acme Co."
                     className="w-full bg-white border border-[#064E3B]/15 rounded-xl px-4 py-3.5 text-[#064E3B] font-medium placeholder:text-[#064E3B]/40 focus:border-[#10B981] focus:outline-none transition-colors"
@@ -228,6 +238,7 @@ export default function Contact() {
                   id="message"
                   required
                   name="message"
+                  defaultValue={defaultMessage}
                   rows={4}
                   disabled={isLoading}
                   placeholder="Tell us about your brand and growth goals..."
