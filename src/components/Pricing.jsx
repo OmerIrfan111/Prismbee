@@ -7,8 +7,8 @@ import { CURRENCIES, PLANS, formatPrice, localizePrices } from '../data/pricing'
 import { useCurrency } from '../data/useCurrency';
 
 const DESCRIPTIONS = {
-  starter: 'Consistent reels and creatives on one platform.',
-  growth: 'More content, two platforms and your website managed.',
+  starter: 'Consistent reels and creatives, planned every month.',
+  growth: 'Twice the content, with your website managed for you.',
   authority: 'Full content, strategy and website management.'
 };
 

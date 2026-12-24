@@ -1,82 +1,59 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import Lenis from 'lenis';
+import 'lenis/dist/lenis.css';
 import SEO from '../components/SEO';
 import { CURRENCIES, PLANS, formatPrice } from '../data/pricing';
-import { useCurrency } from '../data/useCurrency';
+import { chooseCurrency, useCurrencyState } from '../data/useCurrency';
 import './Home.css';
 
-const NICHES = ['Cafe', 'Creator', 'Clinic', 'Coach', 'Restaurant'];
+gsap.registerPlugin(ScrollTrigger);
 
-const STRIP = ['INSTAGRAM', 'TIKTOK', 'YOUTUBE', 'LINKEDIN', 'CAFES', 'CLINICS', 'CREATORS', 'COACHES'];
+const MOTION_OK = '(prefers-reduced-motion: no-preference)';
 
-const PROOF = [
-  {
-    image: '/home/proof-video-editing-reel.jpg',
-    title: 'Video editing',
-    text: 'Live on Instagram. Hook in the first two seconds, captions nobody skips.'
-  },
-  {
-    image: '/home/proof-website-reel.jpg',
-    title: 'Websites · Sample',
-    text: 'Fast, clear pages built to turn visits into enquiries.'
-  },
-  {
-    image: '/home/proof-social-reel.jpg',
-    title: 'Social content · Sample',
-    text: 'A feed with a reason to exist, planned and kept moving.'
-  }
+/* Starting state per data-reveal value; three-up rows come in left, up, right */
+const REVEALS = {
+  left: { x: -36 },
+  up: { y: 26 },
+  right: { x: 36 },
+  zoom: { scale: 0.94 }
+};
+const ROW = ['left', 'up', 'right'];
+
+const NAV_LINKS = [
+  ['Services', '#services'],
+  ['Work', '#work'],
+  ['Team', '#team'],
+  ['Packages', '#packages']
 ];
 
-/* Exact client quotes. Do not reword. */
-const REVIEWS = [
-  {
-    quote: 'Great work, very professional and quick delivery. Exceeded my expectations on every project.',
-    author: 'Adam Thompson · Berringham, UK'
-  },
-  {
-    quote: 'Highly recommended, smooth communication and top quality edits. Will definitely work together again.',
-    author: 'Denijel Kuzma · Serbia'
-  },
-  {
-    quote: 'Creative, reliable, and always delivers beyond expectations. Truly unique to the table.',
-    author: 'Nabeel Akhtar · Islamabad, Pakistan'
-  }
-];
-
-const METRICS = [
-  ['12', 'Reels in queue'],
-  ['3', 'Websites in build'],
-  ['48h', 'Typical reel turnaround'],
-  ['1', 'Team for video, web, social']
-];
-
-const AUDIT = [
-  ['01 · Video', 'Hook, pacing, captions and the first two seconds.'],
-  ['02 · Social', 'Profile clarity, posting rhythm and content angles.'],
-  ['03 · Website', 'Speed, message and how easy it is to enquire.']
-];
+const STRIP = ['WEBSITES', 'VIDEO EDITING', 'MOTION GRAPHICS', 'CAROUSELS', 'BRAND CREATIVES'];
 
 const SERVICES = [
-  ['Video editing', 'Reels and Shorts with hooks in the first two seconds, captions nobody skips, real sound design on every cut.', '1-2 business days'],
-  ['Motion graphics', 'Kinetic type, product films and explainers that feel premium, not templated.', 'Per project quote'],
-  ['Websites', 'Fast, clear pages built to turn visits into enquiries, not just look pretty.', '3-4 days standard'],
-  ['Social media', 'Content plans, captions, scheduling and a feed with a reason to exist.', 'Monthly, kept moving'],
-  ['Long-form & podcasts', 'Story-first cuts, B-roll matched to every line, chapters and clips from every episode.', '3-5 days'],
-  ['Ad creatives', 'Scroll-stopping video ads for Instagram, TikTok and YouTube, hooks tested first.', 'Per project quote']
+  ['Websites', 'A fast, clean website that makes your brand look serious and makes it easy to buy or book.'],
+  ['Video editing & motion graphics', 'Reels and ads with a strong hook, clean cuts and motion that holds attention till the end.'],
+  ['Creatives', 'Carousels and designs that make your page look premium, so people trust you before they message you.']
+];
+
+const TEAM = [
+  ['Sami Saif', 'Video Editor', '/home/sami-saif.jpg'],
+  ['Omer Irfan', 'Websites', '/home/omer-irfan.jpg'],
+  ['Nafay Anjum', 'Creatives', '/home/nafay-anjum.jpg']
 ];
 
 const STEPS = [
-  ['Free mini audit', 'Send your handle. Three real observations, video, social, website.'],
-  ['Sample first', 'One brief sample edit so you judge real work, not promises.'],
-  ['We make it buzz', 'Hooks, pacing, captions, sound, colour. Revision rounds agreed in writing before work starts.'],
-  ['Post and grow', 'Scheduled, captioned, covered, and kept moving every week.']
+  ['We look at your brand', 'Send your page and website. We tell you honestly what is weak.'],
+  ['You see a sample', 'One sample first, so you judge the work, not our words.'],
+  ['We keep it moving', 'Videos, creatives and website, handled every month.']
 ];
 
 const FAQS = [
-  ['How fast is delivery?', 'Reels in 1-2 business days, standard websites in 3-4 days, long-form in 3-5 days.'],
-  ['Do you work outside Pakistan?', 'Yes. Clients in the US, UK, Canada and Europe, payments by Wise or bank transfer.'],
-  ['Can I start small?', 'Yes. Start with the free mini audit and one sample edit, then a package only if it works.'],
-  ['What is agreed before work starts?', 'Exact deliverables and revision rounds are agreed in writing before work starts, so there are no surprises.']
+  ['How fast do we get our videos?', 'Usually 1–2 working days for a reel. Websites take 3–4 days for a standard build.'],
+  ['Do we need to shoot anything?', 'Just send us your raw clips and photos. We handle the edit, design and posting plan.'],
+  ['Can we start small?', 'Yes. Start with a sample, then pick a package if you like the work.'],
+  ['Where are you based?', 'Pakistan. We work with brands in the US, UK, Canada and Europe.']
 ];
 
 const FOOTER_LINKS = [
@@ -88,11 +65,23 @@ const FOOTER_LINKS = [
   ['Contact', '/contact']
 ];
 
-const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* Cards lean towards the mouse. CSS handles the easing. */
+const tilt = {
+  onPointerMove: (e) => {
+    if (e.pointerType !== 'mouse' || !window.matchMedia(MOTION_OK).matches) return;
+    const card = e.currentTarget;
+    const rect = card.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width - 0.5;
+    const y = (e.clientY - rect.top) / rect.height - 0.5;
+    card.style.transform = `perspective(800px) rotateY(${x * 7}deg) rotateX(${-y * 7}deg) translateY(-4px)`;
+  },
+  onPointerLeave: (e) => {
+    e.currentTarget.style.transform = '';
+  }
+};
 
 function HomeNav() {
   const [isOpen, setIsOpen] = useState(false);
-  const close = () => setIsOpen(false);
 
   return (
     <nav className="hb-nav" aria-label="Primary navigation">
@@ -100,11 +89,9 @@ function HomeNav() {
         Prism<b>bee.</b>
       </Link>
       <div id="hb-links" className={`links ${isOpen ? 'open' : ''}`}>
-        <Link to="/work" onClick={close}>Work</Link>
-        <Link to="/services" onClick={close}>Services</Link>
-        <a href="#proof" onClick={close}>Proof</a>
-        <a href="#process" onClick={close}>Process</a>
-        <Link to="/packages" onClick={close}>Packages</Link>
+        {NAV_LINKS.map(([label, href]) => (
+          <a key={href} href={href} onClick={() => setIsOpen(false)}>{label}</a>
+        ))}
       </div>
       <div className="nav-actions">
         <button
@@ -116,99 +103,62 @@ function HomeNav() {
         >
           {isOpen ? 'Close' : 'Menu'}
         </button>
-        <Link className="btn" to="/contact">Message us</Link>
+        <a className="btn" href="#contact">Message us</a>
       </div>
     </nav>
   );
 }
 
 function HomeHero() {
-  const navigate = useNavigate();
-  const [brand, setBrand] = useState('');
-  const inputRef = useRef(null);
   const phonesRef = useRef(null);
 
-  // Phones drift with the mouse and, gently, with scroll
+  // Phones drift with the mouse
   useEffect(() => {
-    if (prefersReducedMotion()) return undefined;
-    const phones = phonesRef.current;
-    let frame = 0;
-
+    if (!window.matchMedia(MOTION_OK).matches) return undefined;
+    const moveX = gsap.quickTo(phonesRef.current, 'x', { duration: 0.5, ease: 'power2.out' });
+    const moveY = gsap.quickTo(phonesRef.current, 'y', { duration: 0.5, ease: 'power2.out' });
     const onPointerMove = (e) => {
       if (e.pointerType !== 'mouse') return;
-      const x = (e.clientX / window.innerWidth - 0.5) * 14;
-      const y = (e.clientY / window.innerHeight - 0.5) * 8;
-      phones.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      moveX((e.clientX / window.innerWidth - 0.5) * 14);
+      moveY((e.clientY / window.innerHeight - 0.5) * 8);
     };
-    const onScroll = () => {
-      if (frame) return;
-      frame = requestAnimationFrame(() => {
-        frame = 0;
-        phones.style.translate = `0 ${-Math.min(window.scrollY * 0.04, 26)}px`;
-      });
-    };
-
     window.addEventListener('pointermove', onPointerMove, { passive: true });
-    window.addEventListener('scroll', onScroll, { passive: true });
     return () => {
       window.removeEventListener('pointermove', onPointerMove);
-      window.removeEventListener('scroll', onScroll);
-      cancelAnimationFrame(frame);
+      moveX.tween.kill();
+      moveY.tween.kill();
     };
   }, []);
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    navigate(`/contact?${new URLSearchParams({ audit: '1', brand: brand.trim() })}`);
-  };
-
   return (
     <header className="hero wrap">
-      <svg className="hex" viewBox="0 0 600 520" fill="none" aria-hidden="true">
-        <polygon points="300,18 548,160 548,360 300,502 52,360 52,160" stroke="#2dffb0" strokeWidth="2" opacity=".65" />
-        <polygon points="300,70 500,184 500,336 300,450 100,336 100,184" stroke="#2dffb0" strokeWidth="1" opacity=".35" />
+      <svg className="hex" viewBox="0 0 600 520" aria-hidden="true">
+        <polygon className="hex-base" points="300,18 548,160 548,360 300,502 52,360 52,160" />
+        <polygon className="hex-run" pathLength="1600" points="300,18 548,160 548,360 300,502 52,360 52,160" />
+        <polygon className="hex-base" points="300,70 500,184 500,336 300,450 100,336 100,184" opacity=".5" />
+        <polygon className="hex-run2" pathLength="1300" points="300,70 500,184 500,336 300,450 100,336 100,184" />
       </svg>
-      <p className="eyebrow">DIGITAL GROWTH AGENCY</p>
+      <p className="eyebrow">PRISMBEE</p>
       <h1>
-        <span className="w">Make</span> <span className="w">them</span>
+        <span className="w">Make them</span>
         <br />
         <span className="w accent">buzz.</span>
       </h1>
       <p className="sub">
-        We are Prismbee. Video editing that stops the scroll, social content with a reason to exist, and
-        websites that turn visits into enquiries. One team, real work below, free mini audit.
+        We help brands get more customers. Better videos, a website that works, and creatives people actually
+        stop for.
       </p>
-      <form className="pill" id="audit" onSubmit={handleSubmit}>
-        <input
-          ref={inputRef}
-          value={brand}
-          onChange={(e) => setBrand(e.target.value)}
-          aria-label="Tell us your brand"
-          placeholder="Tell us your brand..."
-        />
-        <button className="btn" type="submit">Continue</button>
-      </form>
-      <div className="chips">
-        {NICHES.map((niche) => (
-          <button
-            key={niche}
-            type="button"
-            className="chip"
-            onClick={() => {
-              setBrand(`${niche} brand, `);
-              inputRef.current.focus();
-            }}
-          >
-            {niche}
-          </button>
-        ))}
+      <div className="herocta">
+        <a className="btn" href="#contact">Start a project</a>
+        <a className="btn ghost" href="#work">See the work</a>
       </div>
-      <div className="phones" ref={phonesRef}>
-        <div className="phone l"><img src="/home/proof-website-reel.jpg" alt="Website sample reel" /></div>
-        <div className="phone c"><img src="/home/proof-video-editing-reel.jpg" alt="Video editing reel live on Instagram" /></div>
-        <div className="phone r"><img src="/home/proof-social-reel.jpg" alt="Social media sample reel" /></div>
+      <div className="phones-scroll">
+        <div className="phones" ref={phonesRef}>
+          <div className="phone l"><img src="/home/proof-website-reel.jpg" alt="Website work" /></div>
+          <div className="phone c"><img src="/home/proof-video-editing-reel.jpg" alt="Video editing work" /></div>
+          <div className="phone r"><img src="/home/proof-social-reel.jpg" alt="Creatives work" /></div>
+        </div>
       </div>
-      <p className="sample">CENTRE REEL LIVE ON INSTAGRAM · SIDE REELS LABELLED SAMPLE WORK</p>
       <div className="strip">
         {[0, 1, 2, 3].map((track) => (
           <div className="track" key={track} aria-hidden={track > 0}>
@@ -222,127 +172,67 @@ function HomeHero() {
 
 function BeforeAfter() {
   const [split, setSplit] = useState(52);
-  const rootRef = useRef(null);
-
-  // One gentle nudge when first seen, then the visitor is in control
-  useEffect(() => {
-    if (prefersReducedMotion()) return undefined;
-    const root = rootRef.current;
-    let frame = 0;
-    const stop = () => cancelAnimationFrame(frame);
-
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      observer.disconnect();
-      const start = performance.now();
-      const step = (now) => {
-        const p = Math.min(Math.max(now - start, 0) / 1600, 1);
-        setSplit(52 + Math.sin(p * Math.PI * 2) * 20 * (1 - p));
-        if (p < 1) frame = requestAnimationFrame(step);
-      };
-      frame = requestAnimationFrame(step);
-    }, { threshold: 0.3 });
-
-    const takeOver = () => {
-      observer.disconnect();
-      stop();
-    };
-    observer.observe(root);
-    root.addEventListener('pointerdown', takeOver);
-    root.addEventListener('keydown', takeOver);
-    return () => {
-      takeOver();
-      root.removeEventListener('pointerdown', takeOver);
-      root.removeEventListener('keydown', takeOver);
-    };
-  }, []);
 
   return (
-    <div className="ba panel" ref={rootRef}>
-      <img className="before" src="/home/proof-remembered-reel.jpg" alt="Before sample" loading="lazy" />
+    <div className="ba panel" data-reveal="zoom">
+      <img className="before" src="/home/proof-video-editing-reel.jpg" alt="Raw clip" loading="lazy" />
       <img
         className="after"
-        src="/home/proof-remembered-reel.jpg"
-        alt="After sample"
+        src="/home/proof-video-editing-reel.jpg"
+        alt="Edited reel"
         loading="lazy"
         style={{ clipPath: `inset(0 0 0 ${split}%)` }}
       />
-      <span className="tag a">BEFORE</span>
-      <span className="tag b">AFTER · SAMPLE</span>
+      <span className="tag a">RAW CLIP</span>
+      <span className="tag b">EDITED BY US</span>
       <input
         type="range"
         min="0"
         max="100"
-        step="any"
         value={split}
-        aria-label="Compare before and after"
+        aria-label="Before and after slider"
         onChange={(e) => setSplit(Number(e.target.value))}
       />
     </div>
   );
 }
 
-function KineticPlayground() {
-  const [name, setName] = useState('');
-  const [shown, setShown] = useState({ words: ['Your', 'brand,'], run: 0 });
-
-  const animate = (e) => {
-    e.preventDefault();
-    setShown({ words: (name.trim() || 'Your brand').split(/\s+/), run: shown.run + 1 });
-  };
-
-  return (
-    <div className="play panel">
-      <span className="sample">TRY IT · LIVE SAMPLE</span>
-      <div key={shown.run} className={`kinetic ${shown.run ? 'go' : ''}`} aria-live="polite">
-        {shown.words.map((word, i) => (
-          <span key={i} style={{ animationDelay: `${i * 0.12}s` }}>{word}&nbsp;</span>
-        ))}
-        <span className="accent" style={{ animationDelay: `${shown.words.length * 0.12}s` }}>buzzing.</span>
-      </div>
-      <form onSubmit={animate}>
-        <input
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          aria-label="Your brand name"
-          placeholder="Type your brand name"
-          maxLength={24}
-        />
-        <button className="btn" type="submit">Animate it</button>
-      </form>
-      <p className="lead">
-        This is the kind of motion we put in your reels. Every reel we post for ourselves is a live sample of
-        client work.
-      </p>
-    </div>
-  );
-}
-
 function Packages() {
-  const currency = useCurrency();
+  const { currency, locked } = useCurrencyState();
   const { symbol, monthly, note } = CURRENCIES[currency];
 
   return (
-    <section id="packages" data-reveal>
-      <h2>Packages, <span>priced clearly.</span></h2>
-      <p className="lead">
-        No &quot;DM for a quote&quot; guessing. 40% off your first month on every package for new clients. Same
-        deliverables in every currency. Revision rounds agreed in writing before work starts.
-      </p>
+    <section id="packages">
+      <h2>Packages.</h2>
+      <p className="lead">Simple monthly plans. 40% off the first month.</p>
+      {/* Pakistan visitors get PKR only, no switcher */}
+      {!locked && (
+        <div className="curswitch" role="group" aria-label="Currency">
+          {Object.keys(CURRENCIES).map((code) => (
+            <button key={code} type="button" aria-pressed={code === currency} onClick={() => chooseCurrency(code)}>
+              {code}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="grid">
-        {PLANS.map((plan) => (
-          <article key={plan.id} className={`pack panel ${plan.featured ? 'hot' : ''}`}>
-            {plan.featured && <span className="badge">MOST POPULAR</span>}
+        {PLANS.map((plan, i) => (
+          <article key={plan.id} className={`pack panel ${plan.featured ? 'hot' : ''}`} data-reveal={ROW[i]}>
+            {plan.featured && <span className="badge">POPULAR</span>}
             <h3>{plan.name}</h3>
             <div className="price">
               {symbol}<span>{monthly[plan.id].toLocaleString('en-US')}</span>/mo
             </div>
             <ul>
               {plan.features.map((feature) => <li key={feature}>{feature}</li>)}
-              <li>First month {formatPrice(currency, plan.id, 'first')} with launch offer</li>
+              <li>First month {formatPrice(currency, plan.id, 'first')}</li>
             </ul>
-            <Link className={`btn ${plan.featured ? '' : 'ghost'}`} to={`/contact?plan=${plan.id}`}>
-              Start with {plan.name}
+            <Link
+              className={`btn ${plan.featured ? '' : 'ghost'}`}
+              to={`/contact?plan=${plan.id}`}
+              aria-label={`Start here with ${plan.name}`}
+            >
+              Start here
             </Link>
           </article>
         ))}
@@ -354,23 +244,54 @@ function Packages() {
 
 export default function Home() {
   const rootRef = useRef(null);
+  const progressRef = useRef(null);
 
-  // Scroll reveal. Layout effect, so nothing paints before it is hidden.
+  // Smooth scroll, scroll progress and reveals. Skipped for reduced motion.
+  // Layout effect, so revealed elements never flash before they are hidden.
   useLayoutEffect(() => {
-    if (prefersReducedMotion()) return undefined;
-    const elements = rootRef.current.querySelectorAll('[data-reveal]');
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add('in');
-        observer.unobserve(entry.target);
+    const media = gsap.matchMedia(rootRef);
+
+    media.add(MOTION_OK, () => {
+      const lenis = new Lenis({ anchors: true });
+      const raf = (time) => lenis.raf(time * 1000);
+      lenis.on('scroll', ScrollTrigger.update);
+      gsap.ticker.add(raf);
+      gsap.ticker.lagSmoothing(0);
+
+      gsap.fromTo(
+        progressRef.current,
+        { scaleX: 0 },
+        { scaleX: 1, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: true } }
+      );
+      gsap.to('.phones-scroll', {
+        y: -26,
+        ease: 'none',
+        scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true }
       });
-    }, { threshold: 0.08 });
-    elements.forEach((el) => {
-      el.classList.add('rv');
-      observer.observe(el);
+
+      gsap.utils.toArray('[data-reveal]').forEach((el) => {
+        const direction = el.dataset.reveal;
+        // CSS transitions (hover, tilt) would fight the tween; clearProps restores them
+        gsap.set(el, { transition: 'none' });
+        gsap.from(el, {
+          ...REVEALS[direction],
+          opacity: 0,
+          duration: 0.8,
+          delay: Math.max(ROW.indexOf(direction), 0) * 0.08,
+          ease: 'power3.out',
+          clearProps: 'transform,translate,rotate,scale,opacity,transition',
+          scrollTrigger: { trigger: el, start: 'top 90%', once: true }
+        });
+      });
+
+      return () => {
+        gsap.ticker.remove(raf);
+        gsap.ticker.lagSmoothing(500, 33);
+        lenis.destroy();
+      };
     });
-    return () => observer.disconnect();
+
+    return () => media.revert();
   }, []);
 
   return (
@@ -380,103 +301,60 @@ export default function Home() {
         description="Prismbee is a web agency and creative agency for brands in the US, UK, Canada and Europe: video editing, social media management and web design that converts."
         canonical="https://www.prismbee.site/"
       />
+      <div className="progress" ref={progressRef} aria-hidden="true" />
       <div className="glow" aria-hidden="true" />
       <HomeNav />
       <HomeHero />
 
       <div className="wrap">
-        <section data-reveal>
-          <h2>Raw clip in.<br /><span>Scroll-stopper out.</span></h2>
+        <section id="services">
+          <h2>What we do.</h2>
+          <p className="lead">Three things, done properly. All of it pointed at one goal: more customers for your brand.</p>
+          <div className="grid">
+            {SERVICES.map(([title, text], i) => (
+              <article key={title} className="svc panel" data-reveal={ROW[i]} {...tilt}>
+                <div className="num">0{i + 1}</div>
+                <h3>{title}</h3>
+                <p>{text}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section id="work">
+          <h2>Same clip.<br /><span>Different result.</span></h2>
           <p className="lead">
-            Drag the slider. Sample edit shown honestly, same footage, Prismbee pacing, captions, sound and colour.
+            Drag it. Left is the raw look. Right is after our edit: pacing, captions, colour and sound.
           </p>
           <BeforeAfter />
+          {/* Both sides are one graphic with a filter. Drop "Simulated example"
+              once a real raw clip and its edit are in place. */}
+          <p className="lead">One gets skipped, the other gets watched. <small>Simulated example.</small></p>
         </section>
 
-        <section id="proof" data-reveal>
-          <h2>Proof, not <span>promises.</span></h2>
-          <p className="lead">Our own reels, portfolio work and reviews from people who actually hired the editing.</p>
+        <section id="team">
+          <h2>The team.</h2>
+          <p className="lead">Three people. Each one owns his part.</p>
           <div className="grid">
-            {PROOF.map((item) => (
-              <article key={item.title} className="card panel">
-                <img src={item.image} alt="" loading="lazy" />
-                <div><h3>{item.title}</h3><p>{item.text}</p></div>
-              </article>
-            ))}
-            {REVIEWS.map((review) => (
-              <article key={review.author} className="review panel">
-                <div className="stars" role="img" aria-label="5 out of 5 stars">★★★★★</div>
-                <p>&ldquo;{review.quote}&rdquo;</p>
-                <small>{review.author}</small>
+            {TEAM.map(([name, role, photo], i) => (
+              <article key={name} className="member" data-reveal={ROW[i]} {...tilt}>
+                <img src={photo} alt={name} loading="lazy" />
+                <div className="fade" />
+                <div className="info"><h3>{name}</h3><p>{role}</p></div>
               </article>
             ))}
           </div>
-        </section>
-
-        <section data-reveal>
-          <h2>One screen for<br /><span>your growth.</span></h2>
-          <p className="lead">
-            Content queue, website leads and next actions in one place. Sample dashboard with made-up numbers,
-            yours carries your brand and your real data.
-          </p>
-          <div className="dash panel">
-            <span className="sample">SAMPLE DASHBOARD · MADE-UP NUMBERS</span>
-            <div className="dashrow">
-              {METRICS.map(([value, label]) => (
-                <div key={label} className="metric"><b>{value}</b><p>{label}</p></div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section data-reveal>
-          <h2>The free <span>mini audit.</span></h2>
-          <p className="lead">
-            Paste your Instagram handle. We review one video, one social point and one website point. Three real
-            observations, no price pitch inside.
-          </p>
-          <div className="grid">
-            {AUDIT.map(([title, text]) => (
-              <div key={title} className="svc panel"><h3>{title}</h3><p>{text}</p></div>
-            ))}
-          </div>
-        </section>
-
-        <section data-reveal>
-          <h2>Everything your brand posts.<br /><span>Plus the website it lands on.</span></h2>
-          <p className="lead">
-            You shoot it, we make it look expensive. Pick one service, or let one team run video, social and web
-            together. Clear turnaround on everything.
-          </p>
-          <div className="grid">
-            {SERVICES.map(([title, text, turnaround]) => (
-              <article key={title} className="svc panel">
-                <h3>{title}</h3><p>{text}</p><span className="turn">{turnaround}</span>
-              </article>
-            ))}
-          </div>
-          <KineticPlayground />
         </section>
 
         <Packages />
 
-        <section data-reveal>
-          <h2>Real people.<br /><span>Real reviews.</span></h2>
-          <div className="founder panel">
-            <img src="/home/founder-sami.jpg" alt="Sami Saif" width="110" height="110" loading="lazy" />
-            <div>
-              <h3>Sami Saif · Video Editor, Islamabad</h3>
-              <p>
-                Two years editing for restaurants, cafes, YouTubers, podcasts and creators, including four months
-                with a UK social media agency. Prismbee brings that editing eye together with web and social in one
-                team, serving clients in the US, UK, Canada and Europe. Five-star reviews above are from people who
-                actually hired the work.
-              </p>
-            </div>
-          </div>
-          <div className="steps" id="process">
+        <section id="process">
+          <h2>How it works.</h2>
+          <div className="grid">
             {STEPS.map(([title, text], i) => (
-              <div key={title} className="panel"><b>STEP {i + 1}</b><h3>{title}</h3><p>{text}</p></div>
+              <div key={title} className="step panel" data-reveal={ROW[i]}>
+                <b>STEP {i + 1}</b><h3>{title}</h3><p>{text}</p>
+              </div>
             ))}
           </div>
           <div className="faq">
@@ -486,16 +364,15 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="cta panel" data-reveal>
-          <h2>Want your brand<br /><span>remembered?</span></h2>
-          <p>Send your handle and niche. We reply with the mini audit and one clear next step.</p>
-          <a className="btn" href="#audit">Get my free mini audit</a>{' '}
-          <Link className="btn ghost" to="/work">See the work</Link>
+        <section className="cta panel" id="contact" data-reveal="zoom">
+          <h2>Want more customers?</h2>
+          <p>Send us your page. We will tell you what we would fix first.</p>
+          <Link className="btn" to="/contact">Message us</Link>
         </section>
       </div>
 
       <footer className="wrap">
-        <span>Prismbee · Video · Web · Social</span>
+        <span>Prismbee</span>
         <nav aria-label="Footer navigation">
           {FOOTER_LINKS.map(([label, to]) => <Link key={to} to={to}>{label}</Link>)}
           <a href="https://www.instagram.com/prismbee.co/" target="_blank" rel="noopener noreferrer">Instagram</a>

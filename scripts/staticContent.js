@@ -199,7 +199,7 @@ export const staticContent = {
       'Explore flexible growth packages tailored to your brand stage. Launch offer: 40% off your first month on every package for new clients. Video edits typically turn around in 1–2 business days and standard website builds in 3–4 business days; exact deliverables and revision rounds are agreed in writing before work starts.'
     ],
     bullets: PLANS.map(({ id, name, features }) => ({
-      text: `${name} — {{${id}}}/month (first month {{${id}.first}} with the 40% launch offer). ${features.join(', ')}.`
+      text: `${name} — {{${id}}}/month (first month {{${id}.first}} with the 40% launch offer). ${features.join('; ')}.`
     }))
   },
   contact: {

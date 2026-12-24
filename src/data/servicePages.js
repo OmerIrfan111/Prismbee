@@ -91,16 +91,16 @@ export const servicePages = [
       'Multi-platform organic management across TikTok, Instagram, and LinkedIn',
       'Reels and video content production',
       'Monthly content calendars planned in advance',
-      'Post and story creatives every month: 8 on Starter, 16 on Growth, 30 on Authority',
+      'Posts, stories and carousels every month: 8 on Starter, 16 on Growth, 30 on Authority',
       'Monthly ROI analytics and performance reporting',
       'Meta ads management available as a supplementary add-on',
-      '1 platform on Starter, 2 platforms on Growth, 3 platforms on Authority'
+      'A monthly content plan in every package'
     ],
     faqs: [
       {
         question: 'What is included in your social media management services?',
         answer:
-          'Management covers organic content across your chosen platforms — TikTok, Instagram, and LinkedIn — including Reels and video content production, monthly content calendars, community growth, and monthly ROI analytics reporting. Starter covers 1 platform, Growth covers 2 platforms with a monthly content calendar and priority support, and Authority covers 3 platforms with monthly content strategy and 24h priority response. Your exact deliverables are listed in writing in your scope before we start.'
+          'Management covers organic content across your chosen platforms — TikTok, Instagram, and LinkedIn — including Reels and video content production, monthly content calendars, community growth, and monthly ROI analytics reporting. Every package includes a monthly content plan; Growth adds priority support, and Authority adds monthly content strategy and priority support with fast replies. Your exact deliverables are listed in writing in your scope before we start.'
       },
       {
         question: 'How far in advance is content planned, and how fast do we launch?',
@@ -115,7 +115,7 @@ export const servicePages = [
       {
         question: 'How much does social media management cost?',
         answer:
-          'Our packages are published: Starter is {{starter}}/month and covers 1 platform with 8 reels and 8 post/story creatives, Growth is {{growth}}/month and covers 2 platforms with 16 of each, and Authority is {{authority}}/month and covers 3 platforms with 30 of each. New clients get 40% off the first month. After a short discovery call you receive written confirmation of exactly what your package includes.'
+          'Our packages are published: Starter is {{starter}}/month with 8 reels and 8 creatives (posts, stories and carousels), Growth is {{growth}}/month with 16 of each, and Authority is {{authority}}/month with 30 of each. New clients get 40% off the first month. After a short discovery call you receive written confirmation of exactly what your package includes.'
       },
       {
         question: 'Who are your social media management services for?',

@@ -6,32 +6,33 @@
  * currency) and middleware.js (picks the variant by visitor country).
  *
  * PKR prices are confirmed local tiers, NOT a conversion from USD.
- * GBP and EUR are converted from USD and rounded to the nearest 5.
+ * GBP and EUR are converted from USD (1 USD = £0.7821 / €0.9354 on
+ * 22 Dec 2026) and rounded to the nearest 5.
  */
 export const CURRENCIES = {
   USD: {
     symbol: '$',
     monthly: { starter: 490, growth: 990, authority: 1990 },
     first: { starter: 294, growth: 594, authority: 1194 },
-    note: 'Prices in USD. First month 40% off with the launch offer.'
+    note: 'Prices in USD. First month 40% off.'
   },
   GBP: {
     symbol: '£',
     monthly: { starter: 385, growth: 775, authority: 1555 },
     first: { starter: 230, growth: 465, authority: 935 },
-    note: 'Prices in GBP, converted from USD at 1 USD = £0.7821 (22 Dec 2026), rounded. First month 40% off with the launch offer. Final quote confirmed in writing.'
+    note: 'Prices in GBP. First month 40% off.'
   },
   EUR: {
     symbol: '€',
     monthly: { starter: 460, growth: 925, authority: 1860 },
     first: { starter: 275, growth: 555, authority: 1115 },
-    note: 'Prices in EUR, converted from USD at 1 USD = €0.9354 (22 Dec 2026), rounded. First month 40% off with the launch offer. Final quote confirmed in writing.'
+    note: 'Prices in EUR. First month 40% off.'
   },
   PKR: {
     symbol: 'Rs ',
     monthly: { starter: 15000, growth: 30000, authority: 50000 },
     first: { starter: 9000, growth: 18000, authority: 30000 },
-    note: 'Pakistan local pricing in PKR. First month 40% off with the launch offer.'
+    note: 'Pakistan pricing in PKR. First month 40% off.'
   }
 };
 
@@ -41,12 +42,10 @@ export const PLANS = [
     id: 'starter',
     name: 'Starter',
     features: [
-      '8 reels edited monthly',
-      '8 post/story creatives monthly',
-      'Captions and hashtags for every post',
-      '1 platform managed',
-      'Website basic updates',
-      'Monthly performance report'
+      '8 reels edited',
+      '8 creatives: posts, stories, carousels',
+      'Website updates',
+      'Monthly content plan'
     ]
   },
   {
@@ -54,12 +53,10 @@ export const PLANS = [
     name: 'Growth',
     featured: true,
     features: [
-      '16 reels edited monthly',
-      '16 post/story creatives monthly',
-      'Captions and hashtags for every post',
-      '2 platforms managed',
-      'Website management and updates',
-      'Monthly content calendar',
+      '16 reels edited',
+      '16 creatives: posts, stories, carousels',
+      'Website managed for you',
+      'Monthly content plan',
       'Priority support'
     ]
   },
@@ -67,13 +64,11 @@ export const PLANS = [
     id: 'authority',
     name: 'Authority',
     features: [
-      '30 reels edited monthly',
-      '30 post/story creatives monthly',
-      'Captions and hashtags for every post',
-      '3 platforms managed',
+      '30 reels edited',
+      '30 creatives: posts, stories, carousels',
       'Full website management',
-      'Monthly content strategy and calendar',
-      'Priority support, 24h response'
+      'Content strategy, planned monthly',
+      'Priority support, fast replies'
     ]
   }
 ];
