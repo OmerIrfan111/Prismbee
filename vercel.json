@@ -1,24 +1,54 @@
 {
+  "buildCommand": "echo static v3, no build",
+  "installCommand": "echo no install needed for static v3",
+  "outputDirectory": ".",
+  "cleanUrls": true,
+  "trailingSlash": false,
   "redirects": [
     {
-      "source": "/solutions",
-      "destination": "/services",
+      "source": "/services",
+      "destination": "/solutions",
       "permanent": true
     },
     {
-      "source": "/approach",
-      "destination": "/how-it-works",
-      "permanent": true
+      "source": "/services/video-editing",
+      "destination": "/solutions",
+      "permanent": false
     },
     {
-      "source": "/company",
-      "destination": "/why-prismbee",
-      "permanent": true
+      "source": "/services/social-media-management",
+      "destination": "/solutions",
+      "permanent": false
+    },
+    {
+      "source": "/services/web-design",
+      "destination": "/solutions",
+      "permanent": false
     },
     {
       "source": "/pricing",
       "destination": "/packages",
       "permanent": true
+    },
+    {
+      "source": "/how-it-works",
+      "destination": "/solutions",
+      "permanent": false
+    },
+    {
+      "source": "/why-prismbee",
+      "destination": "/contact",
+      "permanent": false
+    },
+    {
+      "source": "/approach",
+      "destination": "/solutions",
+      "permanent": false
+    },
+    {
+      "source": "/company",
+      "destination": "/contact",
+      "permanent": false
     }
   ],
   "headers": [
@@ -39,16 +69,15 @@
           "value": "text/plain; charset=utf-8"
         }
       ]
-    }
-  ],
-  "rewrites": [
-    {
-      "source": "/api/(.*)",
-      "destination": "/api/$1"
     },
     {
-      "source": "/(.*)",
-      "destination": "/index.html"
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
     }
   ]
 }
